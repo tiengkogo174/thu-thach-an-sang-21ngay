@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thử thách 21 ngày ăn sáng</title>
+<meta name="claude:search" content="Trang thử thách 21 ngày ăn sáng cho học sinh, sinh viên. Người tham gia đánh dấu từng ngày đã ăn sáng, nhận huy hiệu ở ngày 7, 14, 21 và ghi mức tỉnh táo trước sau. Có mã QR để chia sẻ thử thách. Giao diện sáng tối, nhẹ nhàng, giống bảng điểm danh thói quen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF3F5;--surface:#fff;--ink:#1B2733;--mute:#5B6B79;--line:#D5E0E6;--sun:#F2A516;--sunink:#4A2F00;--ok:#1F8A5B;--okbg:#DDF3E8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A22;--surface:#16252F;--ink:#E7EEF3;--mute:#9DB0BE;--line:#28404F;--sun:#F6B93B;--sunink:#2A1B00;--ok:#5BD39A;--okbg:#153A2C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1A22;--surface:#16252F;--ink:#E7EEF3;--mute:#9DB0BE;--line:#28404F;--sun:#F6B93B;--sunink:#2A1B00;--ok:#5BD39A;--okbg:#153A2C;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;font-weight:800;margin:0 0 4px}
+h2{font-size:17px;font-weight:700;margin:26px 0 10px}
+p{margin:0}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.prog{display:flex;align-items:baseline;gap:8px}
+.prog b{font-size:40px;font-weight:800;line-height:1}
+.track{height:10px;border-radius:6px;background:var(--line);margin:12px 0 0;overflow:hidden}
+.track i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+.week{margin-bottom:16px}
+.week:last-child{margin-bottom:0}
+.week h3{font-size:15px;margin:0 0 2px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.day{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:transparent;color:var(--mute);font:inherit;font-weight:700;cursor:pointer;min-width:36px;padding:0}
+.day[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);color:var(--sunink)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.badge{border:1px dashed var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:13px;color:var(--mute)}
+.badge.on{border:1px solid var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}
+.badge b{display:block;font-size:22px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#sum{margin-top:6px;font-weight:600}
+.qr{display:flex;gap:16px;align-items:center}
+.qrbox{flex:none;width:132px;height:132px;background:#fff;border-radius:12px;padding:8px}
+.qrbox svg{width:100%;height:100%;display:block}
+.reset{margin-top:18px;font:inherit;background:none;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:8px 16px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Thử thách 21 ngày ăn sáng</h1>
+<p class="mute">Mỗi sáng ăn một chút, đánh dấu một ngày. Chỉ một thanh cũng được.</p>
+
+<section class="card" style="margin-top:16px" aria-label="Tiến độ">
+  <div class="prog"><b id="count">0</b><span>/ 21 ngày đã ăn sáng</span></div>
+  <div class="track"><i id="bar"></i></div>
+</section>
+
+<h2>Bảng điểm danh</h2>
+<section class="card" id="weeks"></section>
+
+<h2>Huy hiệu</h2>
+<section class="badges" id="badges"></section>
+
+<h2>Đo trước và sau</h2>
+<section class="card">
+  <div class="row"><label for="pre">Trước thử thách: số ngày ăn sáng mỗi tuần</label><select id="pre"></select></div>
+  <div class="row"><label for="m1">Mức tỉnh táo ngày đầu (1 đến 5)</label><select id="m1"></select></div>
+  <div class="row"><label for="m2">Mức tỉnh táo ngày cuối (1 đến 5)</label><select id="m2"></select></div>
+  <p id="sum" class="mute"></p>
+</section>
+
+<h2>Quét để tham gia</h2>
+<section class="card qr">
+  <div class="qrbox" role="img" aria-label="Mã QR dẫn đến trang thử thách"><!--QR--></div>
+  <div><p><b>Thử thách 21 ngày ăn sáng</b></p><p class="mute">In mã này trên bao bì hoặc gửi vào nhóm chat để rủ bạn cùng tham gia.</p></div>
+</section>
+
+<button class="reset" id="reset">Bắt đầu lại</button>
+</main>
+<script>
+const WEEKS=[["Tuần 1: Bắt đầu nhỏ","Chỉ cần một món nhỏ như chuối hoặc sữa chua."],["Tuần 2: Giữ nhịp","Chuẩn bị sẵn từ tối hôm trước, đặt cạnh balo."],["Tuần 3: Thành thói quen","Rủ một người bạn cùng ăn và nhắc nhau."]];
+const BADGES=[[7,"🌱","Khởi động"],[14,"🔥","Giữ nhịp"],[21,"🌅","Hoàn thành"]];
+let S={d:Array(21).fill(0),pre:"",m1:"",m2:""};
+try{const r=JSON.parse(localStorage.getItem("tt21")||"null");if(r&&Array.isArray(r.d)&&r.d.length===21)S=r}catch(e){}
+function save(){try{localStorage.setItem("tt21",JSON.stringify(S))}catch(e){}}
+function opts(id,from,to,val,ph){const el=document.getElementById(id);el.innerHTML='<option value="">'+ph+'</option>'+Array.from({length:to-from+1},(_,i)=>'<option'+(String(from+i)===String(val)?' selected':'')+'>'+(from+i)+'</option>').join("")}
+function render(){
+  const n=S.d.reduce((a,b)=>a+b,0);
+  document.getElementById("count").textContent=n;
+  document.getElementById("bar").style.width=(n/21*100)+"%";
+  document.getElementById("weeks").innerHTML=WEEKS.map((w,i)=>`<div class="week"><h3>${w[0]}</h3><p class="mute">${w[1]}</p><div class="grid">${Array.from({length:7},(_,j)=>{const k=i*7+j;return `<button class="day" data-k="${k}" aria-pressed="${S.d[k]?"true":"false"}" aria-label="Ngày ${k+1}">${k+1}</button>`}).join("")}</div></div>`).join("");
+  document.getElementById("badges").innerHTML=BADGES.map(b=>`<div class="badge ${n>=b[0]?"on":""}"><b>${b[1]}</b>${b[2]}<br>${b[0]} ngày</div>`).join("");
+  const s=document.getElementById("sum");
+  s.textContent=(S.pre!==""&&n>0)?"Từ "+S.pre+" ngày mỗi tuần lên "+n+" ngày trong 21 ngày thử thách."+((S.m1&&S.m2)?" Mức tỉnh táo: "+S.m1+" → "+S.m2+".":""):"Điền số liệu để xem bạn đã thay đổi thế nào.";
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;const k=+b.dataset.k;S.d[k]=S.d[k]?0:1;save();render()});
+opts("pre",0,7,S.pre,"Chọn");opts("m1",1,5,S.m1,"Chọn");opts("m2",1,5,S.m2,"Chọn");
+["pre","m1","m2"].forEach(id=>document.getElementById(id).addEventListener("change",e=>{S[id]=e.target.value;save();render()}));
+let armed=false;const rb=document.getElementById("reset");
+rb.onclick=()=>{if(!armed){armed=true;rb.textContent="Bấm lần nữa để xóa hết";setTimeout(()=>{armed=false;rb.textContent="Bắt đầu lại"},4000);return}S={d:Array(21).fill(0),pre:"",m1:"",m2:""};save();armed=false;rb.textContent="Bắt đầu lại";opts("pre",0,7,"","Chọn");opts("m1",1,5,"","Chọn");opts("m2",1,5,"","Chọn");render()};
+render();
+</script>
+</body>
+</html>
